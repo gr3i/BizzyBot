@@ -166,6 +166,7 @@ async def setup_hook():
         "cogs.hello",
         "cogs.botInfo",
         "cogs.verify",
+        "cogs.whois",
         "cogs.role",
         #"cogs.vut_role_sync",
         #"cogs.fp_year_roles",
