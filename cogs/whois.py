@@ -36,7 +36,7 @@ class Whois(commands.Cog):
 
     @app_commands.command(
         name="whois",
-        description="Zobrazí informace o osobě z VUT API.",
+        description="Zobrazí informace o osobě z VUT API. (Příkaz mohou použít pouze modi.)",
     )
     @app_commands.describe(
         ident="VUT ID nebo login",
