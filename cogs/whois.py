@@ -52,7 +52,7 @@ class Whois(commands.Cog):
         # kontrola povolene mistnosti
         if interaction.channel_id not in ALLOWED_CHANNEL_IDS:
             await interaction.response.send_message(
-                "Tento příkaz nelze použít v této místnosti.",
+                "Tento příkaz nelze použít v této místnosti. (Příkaz mohou použít pouze modi.)",
                 ephemeral=True,
             )
             return
