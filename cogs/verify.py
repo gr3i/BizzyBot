@@ -370,10 +370,10 @@ class Verify(commands.Cog):
         trust_roles_priority = {
             ROLE_HOST_ID: 0,
             ROLE_MUNI_ID: 1,
-            ROLE_VUT_ID: 1,
-            ROLE_FP_ID: 1,
-            ROLE_DOKTORAND_ID: 2,
-            ROLE_VUT_STAFF_ID: 3,
+            ROLE_VUT_ID: 2,
+            ROLE_FP_ID: 3,
+            ROLE_DOKTORAND_ID: 4,
+            ROLE_VUT_STAFF_ID: 5,
         }
 
         guild = interaction.guild
@@ -398,7 +398,21 @@ class Verify(commands.Cog):
         new_role_priority = trust_roles_priority[specific_role_id]
 
         if current_best_role is not None:
-            if current_best_priority >= new_role_priority:
+            if current_best_priority > new_role_priority:
+                to_remove = [
+                    r for r in current_trust_roles
+                    if r.id != current_best_role.id
+                ]
+
+                if current_best_role.id != ROLE_FP_ID:
+                    to_remove.extend(
+                        r for r in interaction.user.roles
+                        if r.id in FP_YEAR_ROLE_IDS
+                    )
+
+                if to_remove:
+                    await interaction.user.remove_roles(*to_remove)
+
                 with SessionLocal() as session:
                     rec = session.get(Verification, ver_id)
                     if rec and not rec.verified:
@@ -406,12 +420,17 @@ class Verify(commands.Cog):
                         session.commit()
 
                 await interaction.followup.send(
-                    f"Ověření bylo úspěšné. Tvá role zůstává '{current_best_role.name}' (vyšší nebo stejná úroveň důvěry).",
+                    f"Ověření bylo úspěšné. Tvá role zůstává '{current_best_role.name}' (vyšší úroveň důvěry).",
                     ephemeral=True
                 )
                 return
             else:
-                await interaction.user.remove_roles(*current_trust_roles)
+                to_remove = [
+                    r for r in current_trust_roles
+                    if r.id != specific_role_id
+                ]
+                if to_remove:
+                    await interaction.user.remove_roles(*to_remove)
 
         specific_role = guild.get_role(specific_role_id)
         if specific_role is None:
@@ -423,6 +442,14 @@ class Verify(commands.Cog):
 
         if specific_role not in interaction.user.roles:
             await interaction.user.add_roles(specific_role)
+
+        if specific_role_id != ROLE_FP_ID:
+            to_remove = [
+                r for r in interaction.user.roles
+                if r.id in FP_YEAR_ROLE_IDS
+            ]
+            if to_remove:
+                await interaction.user.remove_roles(*to_remove)
 
         # Add FP year role (runtime decision only)
         if specific_role_id == ROLE_FP_ID and fp_year_role_id:
