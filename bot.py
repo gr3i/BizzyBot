@@ -39,27 +39,39 @@ intents.message_content = True
 
 bot = commands.Bot(command_prefix="!", intents=intents)
 
+ALLOWED_USER_IDS = {
+    685958402442133515,
+}
 
-# check pro overeni, ze prikaz zadava pouze vlastnik
-def is_owner(ctx):
-    # seznam ID uzivatele, kteri maji pristup k prikazu
-    allowed_ids = [685958402442133515]  # mohu pridavat vice ID, pokud chci; kazdy uzivatel zvlast 685958402442133515
+ALLOWED_ROLE_IDS = {
+    1358898283782602932,  # MOD
+    1370841996977246218,  # SUBMOD
+}
 
-    allowed_role_ids = [1358898283782602932,1359508102222975087, 1370841996977246218, 1370842282084925541] # pridat povoleni pro konkretni roli napr. MOD 1358898283782602932
+ALLOWED_CHANNEL_IDS = {
+    1375202476952781011,
+    1359627291302301908,
+}
 
-    if ctx.author.id in allowed_ids:
+
+def can_use_whois_or_strip(ctx):
+    if ctx.guild is None:
+        return False
+
+    if ctx.channel.id not in ALLOWED_CHANNEL_IDS:
+        return False
+
+    if ctx.author.id in ALLOWED_USER_IDS:
         return True
 
-    if any(role.id in allowed_role_ids for role in ctx.author.roles):
-        return True
-    
-    return False
-
-
+    return any(
+        role.id in ALLOWED_ROLE_IDS
+        for role in ctx.author.roles
+    )
 
 
 @bot.command()
-@commands.check(is_owner)  # only owner or allowed role
+@commands.check(can_use_whois_or_strip)
 async def whois(ctx, user_id: int):
     """Vrati info o uzivateli a jeho e-mail overeni."""
     member = ctx.guild.get_member(user_id)
@@ -90,12 +102,15 @@ async def whois(ctx, user_id: int):
 
 @whois.error
 async def whois_error(ctx, error):
-    if isinstance(error, commands.CheckFailure):                            # pokud se objevi chyba kontroly (napr. neni vlastnik)
-        await ctx.send("Tento příkaz může použít pouze vlastník bota.")     # posle zprávu, ze nema opravneni
+    if isinstance(error, commands.CheckFailure):
+        await ctx.send(
+            "Tento příkaz může použít pouze MOD nebo SUBMOD "
+            "v povolených místnostech."
+        )
 
     
 @bot.command()
-@commands.check(is_owner)  # only owner or allowed role
+@commands.check(can_use_whois_or_strip)
 async def strip(ctx, user_id: int):
     """Smaze vsechny verifikace daneho usera a odebere role."""
     # db delete all rows for this user
@@ -121,17 +136,18 @@ async def strip(ctx, user_id: int):
 
 @strip.error
 async def strip_error(ctx, error):
-    if isinstance(error, commands.CheckFailure):                            # pokud se objevi chyba kontroly (napr. neni vlastnik)
-        await ctx.send("Tento příkaz může použít pouze vlastník bota.")     # posle zpravu, ze nema opravneni
+    if isinstance(error, commands.CheckFailure):
+        await ctx.send(
+            "Tento příkaz může použít pouze MOD nebo SUBMOD "
+            "v povolených místnostech."
+        )
 
 
 
 
 @bot.event
 async def setup_hook():
-    @bot.event
-    async def setup_hook():
-        print("[setup_hook] start")
+    print("[setup_hook] start")
 
     logger.info(
         "VUT API config: use_client_credentials=%s, static_token_fallback=%s, client_id_set=%s, static_token_set=%s",
