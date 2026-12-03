@@ -19,9 +19,9 @@ IGNORED_ROLE_IDS = {
     1358898283782602932, 1359508102222975087, 1370841996977246218,
     1370842282084925541, 1370842977479692338, 1370843216898953307
 }  # napr. role MOD
-IGNORED_USER_IDS = {685958402442133515}  # konkretni uzivatel
+IGNORED_USER_IDS = {}  # konkretni uzivatel 685958402442133515
 
-content = textwrap.dedent("""
+content = textwrap.dedent("""\
 ### Nejčastější problém?
 **Nenapsal*a jsi lomítko! `/` Tam teprve vložíš údaje...**
 
@@ -32,16 +32,27 @@ Postup je fakt jednoduchý.
 
 ### ✅ Jak se ověřit
 1. Napiš lomítko **`/`** a najdi `/verify vut`.
-2. Tam zadej svoje VUT ID (To je to 6-místné číslo, např.654321) nebo VUT login (např.xlogin00).
-3. Otevři Outlook → najdi e-mail s kódem (často ve **spamu**).
+2. Tam zadej svoje VUT ID (6místné číslo, např. 654321) nebo VUT login (např. xlogin00).
+3. Otevři Outlook → najdi e-mail s kódem (zkontroluj také **spam a karanténu**).
 4. Napiš znovu lomítko **`/`** a najdi `/verify code`, kde zadáš kód z mailu.
 5. Po tomto získáš přístup na server.
 
 ---
 
+## 📩 Nepřišel ti verifikační e-mail?
+
+Pokud e-mail od BizzyBota nenajdeš ani ve spamu, mohl být automaticky zadržen bezpečnostní ochranou Microsoft Defender.
+
+1. Otevři [Microsoft Defender – Karanténa](https://security.microsoft.com/quarantine).
+2. Přihlas se svým VUT účtem.
+3. Vyhledej verifikační e-mail od BizzyBota.
+4. Označ jej a klikni na **Release** (Uvolnit), případně **Request release** (Požádat o uvolnění).
+
+---
+
 ## ℹ️ Stále se ti nedaří verifikovat na server a máš VUT mail?
-* Pokud máš školní e-mail ve formátu podobný **123456@vut.cz** nebo **xlogin00@vutbr.cz**, tak ho zadej do příkazu `/verify host`  – dostaneš roli *Host*.
-* Pro roli *VUT* budeš muset kontaktovat někoho z mods.
+* Pokud máš školní e-mail ve formátu podobném **123456@vut.cz** nebo **xlogin00@vutbr.cz**, tak ho zadej do příkazu `/verify host` – dostaneš roli *Host*.
+* Pro roli *VUT* budeš muset kontaktovat někoho z Mods.
 
 Teprve když nic z tohoto nepomůže, napiš někomu z Mods.
 """).strip()
