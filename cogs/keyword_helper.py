@@ -52,9 +52,9 @@ Pokud e-mail od BizzyBota nenajdeš ani ve spamu, mohl být automaticky zadržen
 
 ## ℹ️ Stále se ti nedaří verifikovat na server a máš VUT mail?
 * Pokud máš školní e-mail ve formátu podobném **123456@vut.cz** nebo **xlogin00@vutbr.cz**, tak ho zadej do příkazu `/verify host` – dostaneš roli *Host*.
-* Pro roli *VUT* budeš muset kontaktovat někoho z Mods.
+* Pro roli *VUT* budeš muset kontaktovat někoho z moderátorského týmu.
 
-Teprve když nic z tohoto nepomůže, napiš někomu z Mods.
+-# Pokud e-mail nenajdeš ani v karanténě, kontaktuj moderátorský tým.
 """).strip()
 
 
