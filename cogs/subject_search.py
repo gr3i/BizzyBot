@@ -105,7 +105,7 @@ class SearchPanel(discord.ui.LayoutView):
     def __init__(self):
         super().__init__(timeout=None)
         self.add_item(discord.ui.Container(
-            discord.ui.TextDisplay('## 🎓 Vyhledávač předmětů\n'
+            discord.ui.TextDisplay('## Vyhledávač předmětů\n'
                                    'Najdi svůj předmět během pár sekund.\n'
                                    'Stačí zadat název nebo zkratku.'),
             discord.ui.TextDisplay('**Příklady:** `matematika` · `právo` · `MA1P`'),
@@ -132,6 +132,10 @@ class SearchResults(discord.ui.LayoutView):
         self.add_item(discord.ui.Container(
             discord.ui.TextDisplay(text),
             discord.ui.Separator(),
+            discord.ui.TextDisplay(
+                '**Tip:** Pro přesnější vyhledávání použij '
+                'zkratku svého předmětu, kterou najdeš ve VUT IS.'
+            ),
             discord.ui.ActionRow(SearchButton()),
             discord.ui.TextDisplay('-# Výsledky vidíš pouze ty.'),
             accent_colour=ACCENT_COLOR,
