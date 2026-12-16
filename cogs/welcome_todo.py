@@ -30,6 +30,7 @@ VUT_TODO_LINES = [
     "✅ Přes `/role` si můžeš přidat dobrovolné role. (Některé role slouží k tagování pro zajímavé akce zdarma.)",
     "✅ Do [předmět]-public vidí i vyučující.",
     "✅ Do [předmět]-private pouze studenti, co studují bakaláře nebo magistra.",
+    "✅ Předmětové místnosti snadno najdeš podle názvu nebo zkratky předmětu v <#1582713969116717146>.",
     "✅ V #bot-spam si vyzkoušej např. příkaz `/room` pro vyhledání místnosti na FP.",
     "✅ Pokud jsi z FP, ale máš roli VUT, kontaktuj někoho z modů.",
     "✅ Kdyby jsi chtěl*a někoho pozvat, můžeš použít příkaz `/pozvanka`, kde je QR kód.",
@@ -42,6 +43,7 @@ FP_TODO_LINES = [
     "✅ Pod kategoriemi A-Z najdeš všechny bakalářské předměty.",
     "✅ Do [předmět]-public vidí i vyučující.",
     "✅ Do [předmět]-private pouze studenti.",
+    "✅ Předmětové místnosti snadno najdeš podle názvu nebo zkratky předmětu v <#1582713969116717146>.",
     "✅ Přes `/role` si můžeš přidat dobrovolné role.",
     "✅ V #bot-spam si vyzkoušej např. příkaz `/room` pro vyhledání místnosti na FP.",
     "✅ [Přežij na FP 💀, 2. vydání](https://www.pdone.app/?share=0ebb25ea7fa6d608d630d2f55f82c56ac04c)",
@@ -49,7 +51,7 @@ FP_TODO_LINES = [
 ]
 
 TEACH_TODO_LINES = [
-    "✅ Vaši předmětovou místnost najdete v přehledu kanálů podle názvu předmětu.",
+    "✅ Vaši předmětovou místnost najdete podle názvu nebo zkratky předmětu pomocí vyhledávače v <#1582713969116717146>.",
     "✅ Pokud jste poradce nebo máte na VUT jinou roli, napište prosím někomu z Mod týmu – nastavíme Vám odpovídající oprávnění.",
     "✅ Kanál [předmět]-public je společný pro studenty i vyučující.",
     "✅ Kanál [předmět]-private je určen pouze studentům daného bakalářského / magisterského studia.",
