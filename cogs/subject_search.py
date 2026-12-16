@@ -106,7 +106,7 @@ class SearchPanel(discord.ui.LayoutView):
         super().__init__(timeout=None)
         self.add_item(discord.ui.Container(
             discord.ui.TextDisplay('## Vyhledávač předmětů\n'
-                                   'Najdi svůj předmět během pár sekund.\n'
+                                   'Najdi místnost svého předmětu během pár sekund.\n'
                                    'Stačí zadat název nebo zkratku.'),
             discord.ui.TextDisplay('**Příklady:** `matematika` · `Právo` · `MA1P`'),
             discord.ui.Separator(),
