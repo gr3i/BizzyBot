@@ -82,7 +82,7 @@ class SubjectSearchModal(discord.ui.Modal, title='Vyhledat předmět'):
         text='Název nebo zkratka předmětu',
         description='Nemusíš znát celý název ani používat diakritiku.',
         component=discord.ui.TextInput(
-            placeholder='Např. právo, matematika, MA1P',
+            placeholder='Např. Právo, matematika, MA1P',
             min_length=2, max_length=80, required=True,
         ),
     )
@@ -108,7 +108,7 @@ class SearchPanel(discord.ui.LayoutView):
             discord.ui.TextDisplay('## Vyhledávač předmětů\n'
                                    'Najdi svůj předmět během pár sekund.\n'
                                    'Stačí zadat název nebo zkratku.'),
-            discord.ui.TextDisplay('**Příklady:** `matematika` · `právo` · `MA1P`'),
+            discord.ui.TextDisplay('**Příklady:** `matematika` · `Právo` · `MA1P`'),
             discord.ui.Separator(),
             discord.ui.ActionRow(SearchButton()),
             discord.ui.TextDisplay('-# FP Discord • Studijní rozcestník'),
