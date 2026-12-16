@@ -221,6 +221,7 @@ async def setup_hook():
         "cogs.fp_news_watcher",
         "cogs.reminders",
         "cogs.heart_reactions",
+        "cogs.subject_search",
     ]:
         try:
             await bot.load_extension(ext)
