@@ -2,9 +2,10 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-
 ALLOWED_ROLE_IDS = {
     1358898283782602932,
+    1370841996977246218,
+    1370842977479692338
 }
 
 ALLOWED_USER_IDS = {
