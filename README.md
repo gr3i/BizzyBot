@@ -1,142 +1,152 @@
-# BUT FBM Discord Bot
+# BizzyBot — BUT FBM Discord Bot
 
-[License: MIT](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A custom Discord bot developed for the **Brno University of Technology – Faculty of Business and Management (BUT FBM)** Discord server.
+BizzyBot is a custom Discord bot developed for the **unofficial student community of the Brno University of Technology – Faculty of Business and Management (BUT FBM)**.
 
-It handles user verification via email, assigns roles based on user input or email domain, and provides several moderation and management utilities for streamlined community onboarding.
+Designed around the needs of students, it combines university account verification, better subject channel search, automated role management, faculty news and everyday student utilities in a single Discord bot.
 
-## Link
+**[Join the Discord server](https://discord.gg/TnDwKvSPHG)** · **[About the community](https://gr3i.github.io/fp_discord.html)**
 
-**[https://discord.gg/TnDwKvSPHG](https://discord.gg/TnDwKvSPHG)**
+## Key Features
 
----
+### Subject Channel Search
 
-## Features
+A custom interactive search engine that helps students find subject channels by their name, abbreviation or description without navigating through numerous categories.
 
-### Email Verification
+For a detailed feature comparison with Discord's native Browse Channels, including the scoring system, similarity calculation and practical test results, see **[Browse Channels vs. BizzyBot](text_files/browse_channels_function.md)** (in Czech).
 
-Users must verify their identity using a university email. Only one user per email address is allowed.
+### Interactive Verification & Onboarding
 
-### Automatic Role Assignment
+New members can verify directly from an interactive panel in the server's verification channel (`#jail`). Built with Discord Components V2, the panel uses persistent buttons and modal forms to simplify onboarding.
 
-Upon successful verification, users are granted:
+- University account verification using a VUT ID or login and an email verification code.
+- Email verification for guests and users outside VUT.
+- Contextual help with direct links to Outlook and the Microsoft email quarantine.
+- Presence-aware support that prioritizes online, Do Not Disturb and idle members of the moderation team, with a limited fallback contact list.
+- Private verification responses and automatic keyword-based assistance.
+- Traditional `/verify` commands remain available, including for members upgrading their existing verification status.
+- A DM onboarding checklist helps newly verified members navigate the community.
 
-* A general `Verified` role
-* A specific role based on their email domain (`VUT`/`FP`/`Doktorand`/`Vyucujici/Zamestnanec` for university emails, `Host` for others)
-* When a user receives the `FP` role, they will also get their corresponding year role.
+### University Integration & Role Management
 
-### TODO Onboarding
+- Integration with the VUT Person API for university account lookup and affiliation-based verification.
+- Automatic assignment of the `Verified` role and the appropriate affiliation role: `Host`, `MUNI`, `VUT`, `FP`, `Doktorand` or `VUT STAFF`.
+- Automatic academic year role assignment and synchronization for FBM students.
+- Periodic role synchronization and former-student role cleanup.
+- Role hierarchy checks to prevent verification from downgrading an existing affiliation.
+- Restricted staff tools for verification lookups and role management.
 
-After verification and receiving their role, the bot sends users a TODO checklist via DM to help them navigate the server.
+### Faculty News & Events
 
-### Owner-Only Commands
+- Automated monitoring of faculty news and events.
+- Duplicate detection to reduce repeated announcements.
+- Staff tools for reviewing pending items, checking sources and viewing statistics.
 
-Admins can manage the bot and users via restricted commands:
+### Student Utilities
 
-* Send announcements as the bot
-* View user verification status
-* Remove verification and assigned roles
+| Feature | Description |
+| --- | --- |
+| Faculty room finder | Locate rooms using visual floor maps. |
+| Subject reviews | Read, submit and manage student reviews of courses. |
+| Reminders | Create and manage personal reminders. |
+| Message bookmarks | Save useful messages via DM. |
+| Role selection | Manage available self-assignable roles. |
+| Help resources | Keyword-triggered guidance, including a server navigation video and the freshman handbook. |
+| Invite QR code | Share the community invitation. |
 
----
+## Selected Commands
+
+| Command | Description |
+| --- | --- |
+| `/verify vut` | Start university account verification. |
+| `/verify host` | Start guest email verification. |
+| `/verify code` | Submit an email verification code. |
+| `/room` | Locate a room at the faculty. |
+| `/hodnoceni` | Browse and manage subject reviews. |
+| `/reminder` | Create, list or cancel reminders. |
+| `/role` | Manage self-assignable roles. |
+| `/roleinfo` | Display information about server roles. |
+| `/pozvanka` | Display the server invitation QR code. |
+| `/bot info` | Display bot status and runtime information. |
+
+Restricted commands include `/whois`, `/verifypanel`, `/subjectsearchpanel`, `/fpnewscheck`, `/fpeventcheck`, `/fppending` and `/fpstats`.
 
 ## Project Structure
 
-```
+```text
 BizzyBot/
-│
-├── cogs/                     # Slash command groups (verify, botInfo, reviews, etc.)
-├── db/                       # SQLAlchemy ORM models and session
-│   ├── models.py
-│   └── session.py
-├── utils/
-│   ├── mailer.py             # sends verification code on mail
-│   └──  vyber_oboru.py       # faculty role selection
-├── bot.py                    # Run a bot (main)
-└── ...
+├── .github/workflows/  # Automated deployment
+├── assets/             # Faculty floor maps and visual assets
+├── cogs/               # Commands, event listeners and background tasks
+├── db/                 # SQLAlchemy models and database session
+├── services/           # VUT API and faculty news/event integrations
+├── text_files/         # Community resources and feature documentation
+├── tools/              # Development utilities
+├── utils/              # Verification UI, email and shared helpers
+├── bot.py              # Application entry point
+├── config.py           # Environment-based configuration
+├── Dockerfile
+├── docker-compose.yml
+└── requirements.txt
 ```
 
----
+## Technologies & Deployment
 
-## Requirements & Technologies
+- Python 3.11+
+- discord.py >= 2.6.4, < 3
+- SQLAlchemy 2.x and SQLite
+- aiohttp, requests, Beautiful Soup and Pillow
+- Docker and Docker Compose
+- GitHub Actions for automated deployment
 
-* Python 3.11+
-* discord.py 2.x
-* SQLAlchemy (ORM)
-* SQLite (default DB) – stored as `app.db`
-* Docker + Docker Compose
-* `.env` file with configuration:
+The production deployment runs in Docker on Oracle Cloud. Docker Compose provides automatic container restarts and persistent database storage.
 
+### Configuration
+
+Create a `.env` file with the appropriate credentials and configuration, for example:
+
+```dotenv
+DISCORD_TOKEN=your_discord_token
+GUILD_ID=your_guild_id
+OWNER_ID=your_owner_id
+DATABASE_URL=sqlite:///db/app.db
+SENDER_MAIL=your_sender_email
+SENDER_PASSWORD=your_smtp_password
+VUT_API_KEY=your_vut_api_key
 ```
-DISCORD_TOKEN=your_token_here
-GUILD_ID=123456789012345678
-```
 
-SMTP credentials are configured inside `utils/mailer.py` for sending emails.
+VUT API authentication also supports OAuth 2.0 client credentials. See `config.py` for the available settings. Enable the Server Members, Message Content and Presence privileged intents in the Discord Developer Portal.
 
-### Install dependencies
+This bot is tailored to a specific community. Deploying it on another server requires adapting server-specific channel, role and user IDs in the source code, as well as obtaining the appropriate API credentials.
 
-```
+### Running locally
+
+```bash
 pip install -r requirements.txt
-```
-
----
-
-## Running the Bot
-
-### Local
-
-```
 python bot.py
 ```
 
-### Docker
+### Running with Docker
 
-```
+```bash
 docker compose up --build -d
 ```
 
----
+## Security & Privacy
 
-## Commands Overview
+- Unique email-based verification and role hierarchy checks.
+- Permission-aware channel search with private results.
+- Restricted administrative and moderation commands.
+- Verification codes are intended only for the account holder and must never be shared with staff.
+- Credentials are configured through environment variables rather than committed to the repository.
 
-### Slash Commands
+## Contact & License
 
-| Command               | Description                         |
-| --------------------- | ----------------------------------- |
-| `/verify vut`         | Start verification as VUT user      |
-| `/verify host`        | Start verification as host          |
-| `/verify code <code>` | Finish verification                 |
-| `/room`               | Find a room at the faculty          |
-| `/obor`               | Set your major                      |
-| `/hodnoceni ...`      | Manage reviews                      |
-| `/bot info`           | Show bot stats (latency, RAM, etc.) |
-| `/pozvanka`           | QR code with invite link            |
+For suggestions, questions or bug reports, contact [gr3i](https://github.com/gr3i) or open an issue in this repository.
 
-### Prefix Commands (Owner-only + MODs)
+Released under the [MIT License](LICENSE).
 
-| Command                   | Description                                |
-| ------------------------- | ------------------------------------------ |
-| `!whois <user_id>`        | Show user’s verification status and email  |
-| `!strip <user_id>`        | Remove verification and all roles          |
+### Inspiration
 
----
-
-## Security
-
-* One email → one user (unique verification)
-* Owner-only commands restricted by ID or privileged role
-* Reviews can only be deleted or edited by author, moderators, or owner
-* TODO DM is sent only once per session to prevent spam
-
----
-
-## Contact
-
-For inquiries, suggestions, or bug reports, please contact [gr3i](https://github.com/gr3i) on GitHub or open an issue on GitHub.
-
----
-
-## IB
-
-[Rubbergod Bot (BUT FIT Discord)](https://github.com/vutfitdiscord/rubbergod/tree/main)
+[Rubbergod Bot — BUT FIT Discord](https://github.com/vutfitdiscord/rubbergod)
