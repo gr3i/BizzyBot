@@ -1,102 +1,55 @@
-# Pravidla našeho studentského Discord serveru ⚠️
+# Pravidla serveru / Server Rules
 
-Vítejte na našem serveru! <:SharkLove:1359256275862552577> Jsme rádi, že jsi tu. Abychom tu všichni mohli fungovat v pohodě a užívat si to, máme pár pravidel. Držme se jich, ať je to pro všechny příjemné.
+## 🇨🇿 Čeština
+Vítej na FP Discordu! <:SharkLove:1359256275862552577>
 
----
+**1. Respektuj ostatní**
+Žádné urážky, trolling, nenávistné projevy, zbytečné tagování ani narušování textových či hlasových konverzací. Nevydávej se za vyučující ani jiné studenty.
 
-**1. Respektuj ostatní!**
-Nikdo nemá rád negativitu. **Chovej se k ostatním tak, jak bys chtěl, aby se chovali k tobě.** Žádné urážky, trolling ani nenávistné projevy.
+**2. Dodržuj účel místností**
+Pro obecnou komunikaci využívej <#1358888500845346866> nebo <#1358913164493852682>, pro zvířátka <#1359235481384124689>.
 
-**2. Buď v klidu s textem i hlasem**
-Věnuj pozornost tomu, co a jak píšeš. **Nezapojuj se do každé debaty, pokud nemáš co hodnotného přidat.**
+**3. Reklama a komerční nabídky**
+Propagace serverů, skupin, produktů, služeb, kurzů, práce, brigád či stáží vyžaduje předchozí souhlas mod týmu. Server primárně slouží ke studijní komunikaci, nikoliv jako tržiště nebo pracovní portál. Jeho další směřování řešíme se studentskými zástupci FP i s ohledem na možné zapojení vyučujících a poradců. Neschválené nabídky budou mazány.
 
-**3. Je zakázáno jakkoliv falešně vystupovat jako vyučující nebo jiní studenti fakulty**
+**4. Zákaz obtěžování**
+Neobtěžuj členy opakovanými či nevyžádanými zprávami, neposílej jim soukromé nabídky a nekontaktuj je mimo Discord bez jejich výslovného souhlasu. Porušení může vést k okamžitému banu.
 
-**4. Nepropaguj cizí servery nebo produkty**
-Tohle **není tržiště.** Pokud chceš sdílet něco užitečného, **nejdřív se zeptej mod týmu.**
+**5. Odpovědnost za informace**
+Správnost sdílených informací, rad a studijních materiálů není zaručena. Jejich použití je na vlastní odpovědnost.
 
-**5. Udržuj kanály čisté a tematické**
-Každý kanál má svůj účel. Pokud chceš něco pro všechny, použij **<#1358888500845346866>** nebo **<#1358913164493852682>**. Chceš sdílet koťátka? **<#1359235481384124689>** je tvoje místo.
+**6. Zálohování materiálů**
+Bot **Nuri** automaticky zálohuje přílohy do **10 MB** z private místností jednotlivých předmětů. Cílem je ochrana materiálů před jejich ztrátou a částečné nahrazení chybějícího centrálního úložiště, jaké využívají např. FIT, FEKT či FSI. Zálohy jsou uloženy na samostatném neveřejném Discord serveru s přístupem pouze pro Ent3i a neslouží k veřejnému sdílení ani poskytování třetím osobám.
 
-**6. Nikdo není nad pravidly**
-Pokud porušíš pravidla, můžeš dostat **upozornění** nebo **ban**. Modi pravidla uplatňují pro všechny.
+**7. Dodržování pravidel**
+Pravidla platí pro všechny. Porušení může vést k upozornění nebo banu. Problémy nahlašuj mod týmu a dodržuj také Discord Terms of Service a Community Guidelines.
 
-**7. Chovej se odpovědně!**
-Pokud máš problém nebo vidíš někoho, kdo porušuje pravidla, dej nám vědět. **Jsme tu, abychom si pomáhali.**
-
-**8. Nikdo za nic neručí**
-Pokud vám někdo poradí špatně nebo od někoho opíšete nesprávné informace či materiály, **nikdo za to neručí** - je to vaše odpovědnost.
-
-**9. Zákaz obtěžování a nevyžádaného kontaktování členů**
-Je zakázáno:
-
-* **kontaktovat členy serveru v soukromých zprávách s nabídkami produktů, kurzů, projektů, financí či podobných věcí**,
-* **oslovovat členy mimo Discord (např. přes jiné sociální sítě, telefon, osobně), pokud si o to výslovně neřekli**,
-* **jakkoliv obtěžovat členy opakovanými nebo nevyžádanými zprávami**
-  Jakékoli podobné obtěžování může vést k okamžitému banu.
-  
-**10. Zákaz nabídek práce a prodeje** 
-Na tomto školním serveru je přísně zakázáno nabízet práci, služby, kurzy, produkty, výživové doplňky ani jakékoliv jiné zboží. Tento prostor neslouží k obchodním aktivitám. Prosíme, respektujte to.
-
-**11. Discord TOS a Community Guidelines**
-Kromě pravidel tohoto serveru dodržujte také **Discord Terms of Service** a **Discord Community Guidelines**.
+*Pravidla mohou být kdykoliv aktualizována. Sleduj tento kanál.*
 
 ---
 
-### **Pravidla se mohou v budoucnu měnit**
+## 🇬🇧 English
+Welcome to FBM Discord! <:SharkLove:1359256275862552577>
 
-Pravidla mohou být kdykoliv aktualizována, aby reagovala na nové situace a potenciální problémy. Sledujte tento kanál pro případné změny.
+**1. Respect others**
+No insults, trolling, hate speech, unnecessary pings or disruption of text or voice conversations. Do not impersonate teachers or other students.
 
+**2. Keep channels on-topic**
+Use <#1358888500845346866> or <#1358913164493852682> for general conversations and <#1359235481384124689> for animal pictures.
 
+**3. Advertising and commercial offers**
+Advertising servers, groups, products, services, courses, jobs, part-time work or internships requires prior approval from the mod team. This server is primarily intended for study-related communication, not as a marketplace or job board. Its future direction is being discussed with FP student representatives, considering the potential involvement of teachers and advisors. Unapproved offers will be removed.
 
-# **Rules of Our Student Discord Server ⚠️**
+**4. No harassment**
+Do not harass members with repeated or unsolicited messages, send them private offers or contact them outside Discord without their explicit consent. Violations may result in an immediate ban.
 
-Welcome to our server! <:SharkLove:1359256275862552577> We’re glad to have you here. To keep this a friendly and comfortable place for everyone, please follow these rules. Let’s make this a pleasant space for all of us.
+**5. Responsibility for information**
+The accuracy of shared information, advice and study materials is not guaranteed. Use them at your own risk.
 
----
+**6. Material backups**
+The **Nuri** bot automatically backs up attachments up to **10 MB** from private subject channels. This protects materials from loss and serves as a temporary alternative to central repositories used by faculties such as FIT, FEKT and FSI. Backups are stored on a separate private Discord server accessible only to Ent3i and are not intended for public sharing or distribution to third parties.
 
-**1. Respect others!**
-Nobody likes negativity. **Treat others the way you want to be treated.** No insults, trolling, or hate speech.
+**7. Rule enforcement**
+Rules apply to everyone. Violations may result in a warning or ban. Report issues to the mod team and follow Discord's Terms of Service and Community Guidelines.
 
-**2. Be mindful in text and voice channels**
-Pay attention to what and how you write. **Don’t jump into every discussion if you have nothing valuable to add.**
-
-**3. It’s against the rules to pretend to be a teacher or another student.**
-
-**4. Do not advertise other servers or products**
-This is **not a marketplace.** If you want to share something useful, **ask the mod team first.**
-
-**5. Keep channels clean and on-topic**
-Each channel has its purpose. If you want to post something for everyone, use **<#1358888500845346866>** or **<#1358913164493852682>**. Want to share cat pictures? **<#1359235481384124689>** is your place.
-
-**6. No one is above the rules**
-If you break the rules, you may receive a **warning** or a **ban**. Moderators apply the rules equally to everyone.
-
-**7. Be responsible!**
-If you have a problem or see someone breaking the rules, let us know. **We’re here to help each other.**
-
-**8. No one is liable for anything**
-If someone gives you wrong advice or you copy incorrect materials, **no one is responsible for that** - it is your own responsibility.
-
-**9. No harassment or unsolicited contact**
-It is forbidden to:
-
-* **contact server members in private messages with offers of products, courses, projects, financial services, or similar things**,
-* **approach members outside Discord (e.g., through other social networks, phone, or in person) unless they explicitly asked for it**,
-* **harass members with repeated or unwanted messages**.
-
-Any such behavior may result in an immediate ban.
-
-**10. No job offers or selling**
-On this school server, it is strictly forbidden to offer jobs, services, courses, products, supplements, or any other items for sale. This space is not meant for commercial activities. Please respect this rule.
-
-**11. Discord TOS and Community Guidelines**
-In addition to the rules of this server, you must follow **Discord’s Terms of Service** and **Discord Community Guidelines**.
-
----
-
-### **Rules may change in the future**
-
-The rules may be updated at any time to address new situations and potential issues. Keep an eye on this channel for changes.
-
-
+*Rules may be updated at any time. Keep an eye on this channel.*

@@ -1,5 +1,10 @@
 Ahoj! Máme velkou radost, že jste se rozhodli se tu k nám přidat! Z vlastní zkušenosti ale víme, že Discord… může být pro nováčky trochu přehlcující. Proto vás na úvod seznámíme s “Discordovovou kulturou” a ukážeme pár triků, jak platformu používat a jak si ji přizpůsobit.
 
+Kdo moc nemusí čtení, tak si může pustit video: 
+[**FP Discord bez zmatků**](https://youtu.be/KXk4LHYysV0)
+
+Když napíšete do chatu `fp help video` nebo klidně přeházeně ty slova, tak se link na video zobrazí.
+
 **1) Proč zrovna Discord?**
 
 **•** Discord umožňuje přehledně rozdělit chat do více 
@@ -26,7 +31,7 @@ Existuje několik druhů kanálů. Na našem serveru najdete především textov
 Slouží hlavně k tomu, abyste viděli pro vás aktuální místnosti a aby ostatní poznali, v jakém jste ročníku. Pokud jste v prváku, poznají vás podle role FP-1BC, ve druháku podle role FP-2BC a ve třeťáku (nebo vyšším ročníku bakaláře) podle role FP-3+BC. Díky tomu snadno najdete své spolužáky a poznáte je i podle barvy jejich jména.
 **3) Tipy a triky**
 
-**•** Discord je platforma postavená defaultně na anonymitě (na rozdíl od Facebooku). Je zcela na vás, pokud tu budete pod svým jménem a fotkou, respektujte soukromí ostatních a i když člena znáte jménem, obvykle se oslovujeme přezdívkami. V nastavení si můžete vaši přezdívku pro tento server (horní lišta se šipkou server -> upravit profil serveru).
+**•** Discord je platforma postavená defaultně na anonymitě (na rozdíl od Facebooku). Je zcela na vás, pokud tu budete pod svým jménem a fotkou, respektujte soukromí ostatních a i když člena znáte jménem, obvykle se oslovujeme přezdívkami. V nastavení si můžete vaši přezdívku pro tento server změnit (horní lišta se šipkou server -> upravit profil serveru).
 
 **•** V nastavení Discordu (ikonka nastavení vedle vašeho jména vlevo dole) si můžete také nastavit jazyk na češtinu nebo přepnout z tmavého režimu do světlého.
 **4) K čemu vůbec náš discord slouží?**
@@ -67,6 +72,10 @@ Vše se dá ovládat pomocí těchto nejdůležitějších příkazů:
 
 📌 <- Pokud pět lidí použije reakci `pushpin` (📌) na nějakou zprávu. Zpráva se připne do pinů, které se nachází vpravo nahoře. 
 
+🔍 <- Nevíš, kde najdeš místnost svého předmětu? V <#1582713969116717146> můžeš jednoduše vyhledávat předměty podle jejich názvu nebo zkratky. Nemusíš znát celý název ani používat diakritiku.
+
 **•** Toto jsou nezbytné informace, které potřebuješ k bezproblémovému používání našeho discordu. **V případě jakýchkoliv dotazů, nejasností či jiných problémů se neboj obrátit na členy <@&1358898283782602932> a my už ti rádi pomůžeme**
 
 Ať se ti tu líbí a užívej studia <:ZeroTwo_heartlove:1359699566387265617>
+
+Note: Je fajn se taky podívat do místnosti: https://discord.com/channels/1357455204391321712/1543950726902849606
