@@ -141,6 +141,7 @@ class ContactModerator(discord.ui.Button):
         role_ids = {
             1358898283782602932,  # MOD
             1370841996977246218,  # SUBMOD
+            1370842977479692338,  # HELPER
         }
 
         candidates = {}
