@@ -133,18 +133,76 @@ class ContactModerator(discord.ui.Button):
         )
 
     async def callback(self, interaction: discord.Interaction):
-        role = (
-            interaction.guild.get_role(MOD_ROLE_ID)
-            if interaction.guild else None
+        guild = interaction.guild
+
+        if guild is None:
+            return
+
+        role_ids = {
+            1358898283782602932,  # MOD
+            1370841996977246218,  # SUBMOD
+        }
+
+        candidates = {}
+
+        for role_id in role_ids:
+            role = guild.get_role(role_id)
+
+            if role:
+                for member in role.members:
+                    if not member.bot:
+                        candidates[member.id] = member
+
+        members = []
+
+        status_priority = [
+            discord.Status.online,
+            discord.Status.dnd,
+            discord.Status.idle,
+        ]
+
+        for status in status_priority:
+            members = [
+                member for member in candidates.values()
+                if member.status == status
+            ]
+
+            if members:
+                break
+
+        # Fallback
+        if not members:
+            fallback_ids = {
+                415030752506544128,
+                317708760535793686,
+                494170411861409795,
+            }
+
+            mod_role = guild.get_role(MOD_ROLE_ID)
+
+            if mod_role:
+                fallback_ids.update(
+                    member.id for member in mod_role.members
+                    if not member.bot
+                )
+
+            fallback_ids.discard(685958402442133515)
+
+            members = [
+                member for user_id in fallback_ids
+                if (member := guild.get_member(user_id)) is not None
+                and not member.bot
+            ]
+
+        members.sort(
+            key=lambda member: member.display_name.casefold()
         )
 
-        members = sorted(
-            (member for member in role.members if not member.bot),
-            key=lambda member: member.display_name.casefold(),
-        ) if role else []
-
         if members:
-            contacts = ", ".join(member.mention for member in members[:20])
+            contacts = ", ".join(
+                member.mention for member in members[:20]
+            )
+
             content = (
                 f"Napiš soukromou zprávu někomu z moderátorů:\n"
                 f"{contacts}\n\n"

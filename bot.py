@@ -35,6 +35,7 @@ intents.messages = True
 intents.reactions = True
 intents.members = True
 intents.message_content = True
+intents.presences = True
 
 
 bot = commands.Bot(command_prefix="!", intents=intents)
