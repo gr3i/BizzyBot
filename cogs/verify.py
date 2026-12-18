@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta
 import asyncio
 import os
+import time
+import math
 
 import discord
 from discord import app_commands
@@ -98,11 +100,43 @@ def pick_fp_year_role_id(rok: int, typ: str):
 
     return None
 
+EMAIL_COOLDOWN = 60
 
 class Verify(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.panel = None
+        self.email_cooldowns = {}
+
+    async def check_email_cooldown(self, interaction, email):
+        now = time.monotonic()
+
+        self.email_cooldowns = {
+            key: expiry
+            for key, expiry in self.email_cooldowns.items()
+            if expiry > now
+        }
+
+        user_key = ("user", interaction.user.id)
+        email_key = ("email", email.lower().strip())
+
+        remaining = max(
+            self.email_cooldowns.get(user_key, 0) - now,
+            self.email_cooldowns.get(email_key, 0) - now,
+            0
+        )
+
+        if remaining > 0:
+            await interaction.followup.send(
+                f"O nový kód můžeš požádat za {math.ceil(remaining)} s.",
+                ephemeral=True
+            )
+            return False
+
+        self.email_cooldowns[user_key] = now + EMAIL_COOLDOWN
+        self.email_cooldowns[email_key] = now + EMAIL_COOLDOWN
+
+        return True
 
     async def cog_load(self):
         self.panel = VerificationPanel(self)
@@ -273,6 +307,9 @@ class Verify(commands.Cog):
                 )
                 return
 
+            if not await self.check_email_cooldown(interaction, target_email):
+                return
+
             # delete old unverified attempts of this user
             session.query(Verification).filter(
                 and_(Verification.user_id == user_id, Verification.verified == False)
@@ -353,6 +390,9 @@ class Verify(commands.Cog):
                     "Tento e-mail je již použit jiným ověřeným uživatelem.",
                     ephemeral=True
                 )
+                return
+
+            if not await self.check_email_cooldown(interaction, mail_norm):
                 return
 
             session.query(Verification).filter(
