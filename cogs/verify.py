@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import asyncio
 import os
 import time
@@ -101,6 +101,7 @@ def pick_fp_year_role_id(rok: int, typ: str):
     return None
 
 EMAIL_COOLDOWN = 60
+CODE_EXPIRATION_MINUTES = 30
 
 class Verify(commands.Cog):
     def __init__(self, bot):
@@ -465,6 +466,15 @@ class Verify(commands.Cog):
 
             if v.verified:
                 await interaction.followup.send("Již jsi ověřen.", ephemeral=True)
+                return
+
+            now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+            if now >= v.created_at + timedelta(minutes=CODE_EXPIRATION_MINUTES):
+                await interaction.followup.send(
+                    "Platnost ověřovacího kódu vypršela. Vyžádej si nový kód.",
+                    ephemeral=True
+                )
                 return
 
             if code != v.verification_code:
