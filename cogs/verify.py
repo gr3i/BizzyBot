@@ -12,6 +12,15 @@ from db.models import Verification
 from utils.mailer import send_verification_mail
 from utils.codes import generate_verification_code
 
+import re
+
+from utils.verification_ui import (
+    CodeActions,
+    VerificationPanel,
+    PANEL_VUT_ID,
+    OWNER_IDS,
+)
+
 
 # ROLE IDs
 ROLE_HOST_ID = 1358905374500982995
@@ -93,6 +102,99 @@ def pick_fp_year_role_id(rok: int, typ: str):
 class Verify(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self.panel = None
+
+    async def cog_load(self):
+        self.panel = VerificationPanel(self)
+        self.bot.add_view(self.panel)
+
+    async def cog_unload(self):
+        if self.panel is not None:
+            self.panel.stop()
+
+    @app_commands.command(name="verifypanel", description="Vytvoří nebo aktualizuje panel ověření.")
+    @app_commands.guild_only()
+    @app_commands.default_permissions(administrator=True)
+    @app_commands.describe(
+        channel="Místnost pro panel",
+        message_id="ID existujícího panelu"
+    )
+    async def publish_panel(
+        self,
+        interaction: discord.Interaction,
+        channel: discord.TextChannel,
+        message_id: str | None = None
+    ):
+        if interaction.user.id not in OWNER_IDS:
+            await interaction.response.send_message(
+                "Tento příkaz může použít pouze owner.",
+                ephemeral=True,
+            )
+            return
+
+        await interaction.response.defer(ephemeral=True, thinking=True)
+
+        try:
+            if message_id is None:
+                message = await channel.send(
+                    view=VerificationPanel(self)
+                )
+            else:
+                if not message_id.isdecimal():
+                    await interaction.followup.send(
+                        "Neplatné ID zprávy.",
+                        ephemeral=True,
+                    )
+                    return
+
+                message = await channel.fetch_message(int(message_id))
+
+                if message.author.id != self.bot.user.id or not message.flags.components_v2:
+                    await interaction.followup.send(
+                        "Vyber existující panel ověření od BizzyBota.",
+                        ephemeral=True,
+                    )
+                    return
+
+                old_view = discord.ui.LayoutView.from_message(message)
+
+                if not any(
+                    getattr(item, "custom_id", None) == PANEL_VUT_ID
+                    for item in old_view.walk_children()
+                ):
+                    await interaction.followup.send(
+                        "Tato zpráva není panelem ověření.",
+                        ephemeral=True,
+                    )
+                    return
+
+                await message.edit(view=VerificationPanel(self))
+
+        except (discord.HTTPException, ValueError):
+            await interaction.followup.send(
+                "Panel se nepodařilo uložit. Zkontroluj oprávnění a ID zprávy.",
+                ephemeral=True,
+            )
+            return
+
+        await interaction.followup.send(
+            f"Panel je připraven: {message.jump_url}",
+            ephemeral=True,
+        )
+
+    async def _defer_member(self, interaction: discord.Interaction) -> bool:
+        if interaction.guild is None or not isinstance(interaction.user, discord.Member):
+            await interaction.response.send_message(
+                "Ověření je dostupné pouze na serveru.",
+                ephemeral=True,
+            )
+            return False
+
+        await interaction.response.defer(
+            ephemeral=True,
+            thinking=True,
+        )
+        return True
 
     verify = app_commands.Group(
         name="verify",
@@ -102,10 +204,20 @@ class Verify(commands.Cog):
     @verify.command(name="vut", description="Zadej své VUT ID (6 číslic) nebo login (např. xlogin00).")
     @app_commands.describe(id_login="VUT ID nebo login (např. 123456 nebo xlogin00)")
     async def verify_vut(self, interaction: discord.Interaction, id_login: str):
-        await interaction.response.defer(ephemeral=True)
+        await self.start_vut(interaction, id_login)
+
+    async def start_vut(self, interaction: discord.Interaction, id_login: str):
+        if not await self._defer_member(interaction):
+            return
 
         user_id = interaction.user.id
         ident_norm = id_login.strip().lower()
+        if not ident_norm or len(ident_norm) > 80 or not re.fullmatch(r"[a-z0-9._-]+", ident_norm):
+            await interaction.followup.send(
+                "Zadej platné VUT ID nebo login (bez e-mailové domény).",
+                ephemeral=True,
+            )
+            return
         verification_code = generate_verification_code()
 
         # 1) call VUT API
@@ -186,6 +298,7 @@ class Verify(commands.Cog):
             masked = target_email[:3] + "…" + target_email.split("@")[-1]
             await interaction.followup.send(
                 f"Ověřovací kód byl odeslán na **{masked}**. (Zkontroluj i složku SPAM.)",
+                view=CodeActions(self),
                 ephemeral=True
             )
         except asyncio.TimeoutError:
@@ -207,10 +320,20 @@ class Verify(commands.Cog):
     @verify.command(name="host", description="Ověření e-mailem pro hosty (mimo VUT).")
     @app_commands.describe(mail="E-mail, kam poslat ověřovací kód.")
     async def verify_host(self, interaction: discord.Interaction, mail: str):
-        await interaction.response.defer(ephemeral=True)
+        await self.start_host(interaction, mail)
+
+    async def start_host(self, interaction: discord.Interaction, mail: str):
+        if not await self._defer_member(interaction):
+            return
 
         user_id = interaction.user.id
         mail_norm = mail.strip().lower()
+        if len(mail_norm) > 254 or not re.fullmatch(r"[^@\s|<>(),;:]+@[^@\s|<>(),;:]+[.][^@\s|<>(),;:]+", mail_norm):
+            await interaction.followup.send(
+                "Zadej platný e-mail.",
+                ephemeral=True,
+            )
+            return
         verification_code = generate_verification_code()
 
         with SessionLocal() as session:
@@ -253,6 +376,7 @@ class Verify(commands.Cog):
             masked = mail_norm[:3] + "…" + mail_norm.split("@")[-1]
             await interaction.followup.send(
                 f"Ověřovací kód byl odeslán na **{masked}**. (Zkontroluj i složku SPAM.)",
+                view=CodeActions(self),
                 ephemeral=True
             )
         except asyncio.TimeoutError:
@@ -273,7 +397,13 @@ class Verify(commands.Cog):
 
     @verify.command(name="code", description="Zadej ověřovací kód.")
     async def verify_code(self, interaction: discord.Interaction, code: str):
-        await interaction.response.defer(ephemeral=True)
+        await self.submit_code(interaction, code)
+
+    async def submit_code(self, interaction: discord.Interaction, code: str):
+        if not await self._defer_member(interaction):
+            return
+
+        code = code.strip().upper()
 
         user_id = interaction.user.id
         specific_role_id = None
@@ -288,8 +418,8 @@ class Verify(commands.Cog):
 
             if v is None:
                 await interaction.followup.send(
-                    "Nemáš žádný neověřený kód. Použij příkaz /verify pro získání kódu.",
-                    ephemeral=True
+                    "Zatím nemáš kód. V panelu ověření vyber VUT účet nebo Host.",
+                    ephemeral=True,
                 )
                 return
 
@@ -298,7 +428,7 @@ class Verify(commands.Cog):
                 return
 
             if code != v.verification_code:
-                await interaction.followup.send("Chybný kód. Zkus to znovu.", ephemeral=True)
+                await interaction.followup.send("Chybný kód. Zkus to znovu.",view=CodeActions(self), ephemeral=True)
                 return
 
             ver_id = v.id

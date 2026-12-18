@@ -26,7 +26,12 @@ Vas overovaci kod:
 
 ==============================
 
-Pro dokonceni overeni jej zadejte na Discordu pomoci prikazu:
+Pro dokonceni overeni kliknete na tlacitko "Zadat kod"
+v panelu Overeni uctu na Discordu:
+
+https://discord.com/channels/1357455204391321712/1358876461825523863
+
+Pripadne muzete pouzit puvodni prikaz:
 
 /verify code {verification_code}
 
