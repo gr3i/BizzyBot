@@ -108,6 +108,8 @@ MAX_EMAILS_PER_HOUR = 5
 EMAIL_RATE_WINDOW = 3600
 MAX_FAILED_ATTEMPTS_PER_HOUR = 15
 FAILED_ATTEMPT_RATE_WINDOW = 3600
+MAX_VUT_API_REQUESTS = 5
+VUT_API_RATE_WINDOW = 60
 
 class Verify(commands.Cog):
     def __init__(self, bot):
@@ -118,6 +120,34 @@ class Verify(commands.Cog):
         self.failed_attempt_history = {}
         self.active_verifications = set()
         self.active_verification_emails = set()
+        self.vut_api_request_history = {}
+
+    async def check_vut_api_rate_limit(self, interaction):
+        now = time.monotonic()
+        user_id = interaction.user.id
+
+        for key in list(self.vut_api_request_history):
+            self.vut_api_request_history[key] = [
+                timestamp
+                for timestamp in self.vut_api_request_history[key]
+                if now - timestamp < VUT_API_RATE_WINDOW
+            ]
+
+            if not self.vut_api_request_history[key]:
+                del self.vut_api_request_history[key]
+
+        history = self.vut_api_request_history.get(user_id, [])
+
+        if len(history) >= MAX_VUT_API_REQUESTS:
+            await interaction.followup.send(
+                "Příliš mnoho požadavků na VUT ověření. Zkus to později.",
+                ephemeral=True
+            )
+            return False
+
+        self.vut_api_request_history.setdefault(user_id, []).append(now)
+
+        return True
 
     async def check_email_cooldown(self, interaction, email):
         now = time.monotonic()
@@ -318,6 +348,10 @@ class Verify(commands.Cog):
                 ephemeral=True,
             )
             return
+        
+        if not await self.check_vut_api_rate_limit(interaction):
+            return
+
         verification_code = generate_verification_code()
 
         # 1) call VUT API
