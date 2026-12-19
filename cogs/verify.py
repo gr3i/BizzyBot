@@ -261,7 +261,11 @@ class Verify(commands.Cog):
         try:
             details = await self.bot.vut_api.get_user_details(ident_norm)
         except Exception as e:
-            await interaction.followup.send(f"Chyba při komunikaci s VUT API: {e}", ephemeral=True)
+            print(f"[VERIFY] VUT API error: {type(e).__name__}")
+            await interaction.followup.send(
+                "Chyba při komunikaci s VUT API. Zkus to později.",
+                ephemeral=True
+            )
             return
 
         if not details:
@@ -347,13 +351,15 @@ class Verify(commands.Cog):
                 ephemeral=True
             )
         except OSError as e:
+            print(f"[VERIFY] Mail connection error: {type(e).__name__}")
             await interaction.followup.send(
-                f"Nelze se připojit k poštovnímu serveru ({e}). Zkus to později.",
+                "Nelze se připojit k poštovnímu serveru. Zkus to později.",
                 ephemeral=True
             )
         except Exception as e:
+            print(f"[VERIFY] Mail error: {type(e).__name__}")
             await interaction.followup.send(
-                f"Došlo k chybě při odesílání mailu: {e}",
+                "Došlo k chybě při odesílání e-mailu. Zkus to později.",
                 ephemeral=True
             )
 
@@ -428,13 +434,15 @@ class Verify(commands.Cog):
                 ephemeral=True
             )
         except OSError as e:
+            print(f"[VERIFY] Mail connection error: {type(e).__name__}")
             await interaction.followup.send(
-                f"Nelze se připojit k poštovnímu serveru ({e}). Zkus to později.",
+                "Nelze se připojit k poštovnímu serveru. Zkus to později.",
                 ephemeral=True
             )
         except Exception as e:
+            print(f"[VERIFY] Mail error: {type(e).__name__}")
             await interaction.followup.send(
-                f"Došlo k chybě při odesílání mailu: {e}",
+                "Došlo k chybě při odesílání e-mailu. Zkus to později.",
                 ephemeral=True
             )
 
@@ -573,7 +581,7 @@ class Verify(commands.Cog):
                             specific_role_id = ROLE_VUT_STAFF_ID
 
             except Exception as e:
-                print(f"[VUT API] Chyba při ověřování role: {e}")
+                print(f"[VUT API] Role verification error: {type(e).__name__}")
 
         if specific_role_id is None:
             if is_muni_mail(mail_value):
