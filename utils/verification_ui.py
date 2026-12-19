@@ -172,7 +172,9 @@ class ContactModerator(discord.ui.Button):
                 break
 
         # Fallback
-        if not members:
+        using_fallback = not members
+
+        if using_fallback:
             fallback_ids = {
                 415030752506544128,
                 317708760535793686,
@@ -200,9 +202,15 @@ class ContactModerator(discord.ui.Button):
         )
 
         if members:
-            contacts = ", ".join(
-                member.mention for member in members[:20]
-            )
+            if using_fallback:
+                contacts = ", ".join(
+                    f"[{member.name}](https://discord.com/users/{member.id})"
+                    for member in members[:20]
+                )
+            else:
+                contacts = ", ".join(
+                    member.mention for member in members[:20]
+                )
 
             content = (
                 f"Napiš soukromou zprávu někomu z moderátorů:\n"
