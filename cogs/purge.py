@@ -1,7 +1,9 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
+import logging
 
+logger = logging.getLogger(__name__)
 
 ALLOWED_USER_IDS = {
     685958402442133515,
@@ -141,13 +143,15 @@ class Purge(commands.Cog):
                 ephemeral=True
             )
         except discord.HTTPException as e:
+            logger.error("Purge Discord error: %s", type(e).__name__)
             await interaction.followup.send(
-                f"Nastala chyba Discordu: {e}",
+                "Nastala chyba při komunikaci s Discordem.",
                 ephemeral=True
             )
         except Exception as e:
+            logger.error("Purge unexpected error: %s", type(e).__name__)
             await interaction.followup.send(
-                f"Nastala neočekávaná chyba: {e}",
+                "Nastala neočekávaná chyba.",
                 ephemeral=True
             )
 
