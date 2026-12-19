@@ -6,6 +6,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 SINGLE_CANVAS_W = 520
@@ -423,8 +426,9 @@ class Shower(commands.Cog):
                 return
             
         except Exception as error:
+            logger.error("Shower error: %s", type(error).__name__)
             await interaction.followup.send(
-                f"Nepodařilo se připravit shower gif: {error}",
+                "Nepodařilo se připravit shower gif.",
                 ephemeral=True,
             )
             return
@@ -468,8 +472,9 @@ class Shower(commands.Cog):
                 return
             
         except Exception as error:
+            logger.error("Shower combo error: %s", type(error).__name__)
             await interaction.followup.send(
-                f"Nepodařilo se připravit shower combo gif: {error}",
+                "Nepodařilo se připravit shower combo gif.",
                 ephemeral=True,
             )
             return
