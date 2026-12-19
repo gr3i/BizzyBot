@@ -433,8 +433,7 @@ class Verify(commands.Cog):
         # 3) send code
         try:
             await asyncio.wait_for(
-                asyncio.to_thread(send_verification_mail, target_email, verification_code),
-                timeout=15
+                asyncio.to_thread(send_verification_mail, target_email, verification_code)
             )
             masked = target_email[:3] + "…" + target_email.split("@")[-1]
             await interaction.followup.send(
@@ -517,7 +516,6 @@ class Verify(commands.Cog):
         try:
             await asyncio.wait_for(
                 asyncio.to_thread(send_verification_mail, mail_norm, verification_code),
-                timeout=15
             )
             masked = mail_norm[:3] + "…" + mail_norm.split("@")[-1]
             await interaction.followup.send(
