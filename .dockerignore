@@ -1,0 +1,15 @@
+.env
+.env.*
+.git
+__pycache__
+*.pyc
+*.db
+*.db-*
+*.db.backup-*.env
+.env.*
+.git
+__pycache__
+*.pyc
+*.db
+*.db-*
+*.db.backup-*
