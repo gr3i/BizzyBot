@@ -116,6 +116,7 @@ class Verify(commands.Cog):
         self.email_cooldowns = {}
         self.email_request_history = {}
         self.failed_attempt_history = {}
+        self.active_verifications = set()
 
     async def check_email_cooldown(self, interaction, email):
         now = time.monotonic()
@@ -248,6 +249,38 @@ class Verify(commands.Cog):
             ephemeral=True,
         )
 
+    async def _run_verification(self, interaction, operation, *args):
+        user_id = interaction.user.id
+
+        if user_id in self.active_verifications:
+            await interaction.response.send_message(
+                "Již probíhá tvoje ověření. Počkej na jeho dokončení.",
+                ephemeral=True
+            )
+            return
+
+        self.active_verifications.add(user_id)
+
+        try:
+            return await operation(interaction, *args)
+        finally:
+            self.active_verifications.discard(user_id)
+
+    async def start_vut(self, interaction, id_login):
+        return await self._run_verification(
+            interaction, self._start_vut, id_login
+        )
+
+    async def start_host(self, interaction, mail):
+        return await self._run_verification(
+            interaction, self._start_host, mail
+        )
+
+    async def submit_code(self, interaction, code):
+        return await self._run_verification(
+            interaction, self._submit_code, code
+        )
+
     async def _defer_member(self, interaction: discord.Interaction) -> bool:
         if interaction.guild is None or not isinstance(interaction.user, discord.Member):
             await interaction.response.send_message(
@@ -272,7 +305,7 @@ class Verify(commands.Cog):
     async def verify_vut(self, interaction: discord.Interaction, id_login: str):
         await self.start_vut(interaction, id_login)
 
-    async def start_vut(self, interaction: discord.Interaction, id_login: str):
+    async def _start_vut(self, interaction: discord.Interaction, id_login: str):
         if not await self._defer_member(interaction):
             return
 
@@ -397,7 +430,7 @@ class Verify(commands.Cog):
     async def verify_host(self, interaction: discord.Interaction, mail: str):
         await self.start_host(interaction, mail)
 
-    async def start_host(self, interaction: discord.Interaction, mail: str):
+    async def _start_host(self, interaction: discord.Interaction, mail: str):
         if not await self._defer_member(interaction):
             return
 
@@ -479,7 +512,7 @@ class Verify(commands.Cog):
     async def verify_code(self, interaction: discord.Interaction, code: str):
         await self.submit_code(interaction, code)
 
-    async def submit_code(self, interaction: discord.Interaction, code: str):
+    async def _submit_code(self, interaction: discord.Interaction, code: str):
         if not await self._defer_member(interaction):
             return
 
