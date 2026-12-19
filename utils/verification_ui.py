@@ -175,27 +175,12 @@ class ContactModerator(discord.ui.Button):
         using_fallback = not members
 
         if using_fallback:
-            fallback_ids = {
-                415030752506544128,
-                317708760535793686,
-                494170411861409795,
-            }
-
             mod_role = guild.get_role(MOD_ROLE_ID)
 
-            if mod_role:
-                fallback_ids.update(
-                    member.id for member in mod_role.members
-                    if not member.bot
-                )
-
-            fallback_ids.discard(685958402442133515)
-
             members = [
-                member for user_id in fallback_ids
-                if (member := guild.get_member(user_id)) is not None
-                and not member.bot
-            ]
+                member for member in mod_role.members
+                if not member.bot and member.id not in OWNER_IDS
+            ] if mod_role else []
 
         members.sort(
             key=lambda member: member.display_name.casefold()
