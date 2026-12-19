@@ -1,7 +1,7 @@
 import io
 import math
 import asyncio
-
+import time
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -15,7 +15,7 @@ SINGLE_AVATAR_SIZE = 205
 COMBO_AVATAR_SIZE = 170
 FRAME_COUNT = 12
 FRAME_DURATION_MS = 50
-
+GIF_COOLDOWN = 15
 
 ALLOWED_USER_IDS = {
     685958402442133515
@@ -368,6 +368,29 @@ class Shower(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.gif_semaphore = asyncio.Semaphore(2)
+        self.gif_cooldowns = {}
+
+    async def _check_gif_cooldown(self, interaction):
+        now = time.monotonic()
+        user_id = interaction.user.id
+
+        self.gif_cooldowns = {
+            key: expiry
+            for key, expiry in self.gif_cooldowns.items()
+            if expiry > now
+        }
+
+        remaining = self.gif_cooldowns.get(user_id, 0) - now
+
+        if remaining > 0:
+            await interaction.response.send_message(
+                f"Další GIF můžeš vytvořit za {math.ceil(remaining)} s.",
+                ephemeral=True
+            )
+            return False
+
+        self.gif_cooldowns[user_id] = now + GIF_COOLDOWN
+        return True
 
     async def _generate_gif(self, interaction, builder, data):
         if self.gif_semaphore.locked():
@@ -386,6 +409,9 @@ class Shower(commands.Cog):
     )
     @app_commands.guild_only()
     async def sprcha(self, interaction: discord.Interaction, uzivatel: discord.Member):
+        if not await self._check_gif_cooldown(interaction):
+            return
+
         await interaction.response.defer()
 
         try:
@@ -419,6 +445,9 @@ class Shower(commands.Cog):
         uzivatel3: discord.Member | None = None,
         uzivatel4: discord.Member | None = None,
     ):
+        if not await self._check_gif_cooldown(interaction):
+            return
+
         await interaction.response.defer()
 
         try:
