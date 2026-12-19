@@ -106,6 +106,8 @@ CODE_EXPIRATION_MINUTES = 30
 MAX_FAILED_ATTEMPTS = 5
 MAX_EMAILS_PER_HOUR = 5
 EMAIL_RATE_WINDOW = 3600
+MAX_FAILED_ATTEMPTS_PER_HOUR = 15
+FAILED_ATTEMPT_RATE_WINDOW = 3600
 
 class Verify(commands.Cog):
     def __init__(self, bot):
@@ -113,6 +115,7 @@ class Verify(commands.Cog):
         self.panel = None
         self.email_cooldowns = {}
         self.email_request_history = {}
+        self.failed_attempt_history = {}
 
     async def check_email_cooldown(self, interaction, email):
         now = time.monotonic()
@@ -527,12 +530,42 @@ class Verify(commands.Cog):
                 )
                 return
 
+            attempt_now = time.monotonic()
+
+            for key in list(self.failed_attempt_history):
+                self.failed_attempt_history[key] = [
+                    timestamp
+                    for timestamp in self.failed_attempt_history[key]
+                    if attempt_now - timestamp < FAILED_ATTEMPT_RATE_WINDOW
+                ]
+
+                if not self.failed_attempt_history[key]:
+                    del self.failed_attempt_history[key]
+
+            history = self.failed_attempt_history.get(user_id, [])
+
+            if len(history) >= MAX_FAILED_ATTEMPTS_PER_HOUR:
+                await interaction.followup.send(
+                    "Byl dosažen hodinový limit pokusů o ověření. Zkus to později.",
+                    ephemeral=True
+                )
+                return
+
             if not hmac.compare_digest(
                 hash_verification_code(code, user_id),
                 v.verification_code
             ):
                 v.failed_attempts += 1
                 session.commit()
+
+                self.failed_attempt_history.setdefault(user_id, []).append(attempt_now)
+
+                if len(self.failed_attempt_history[user_id]) >= MAX_FAILED_ATTEMPTS_PER_HOUR:
+                    await interaction.followup.send(
+                        "Byl dosažen hodinový limit pokusů o ověření. Zkus to později.",
+                        ephemeral=True
+                    )
+                    return
 
                 remaining = MAX_FAILED_ATTEMPTS - v.failed_attempts
 
