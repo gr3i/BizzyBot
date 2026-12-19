@@ -8,6 +8,7 @@ from discord.ext import commands
 from dotenv import load_dotenv
 from db.session import SessionLocal
 from db.models import Verification
+from sqlalchemy.exc import SQLAlchemyError
 
 # kvuli VUT API 
 from config import Config
@@ -43,6 +44,8 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 ALLOWED_USER_IDS = {
     685958402442133515,
 }
+
+MOD_ROLE_ID = 1358898283782602932
 
 ALLOWED_ROLE_IDS = {
     1358898283782602932,  # MOD
@@ -113,27 +116,85 @@ async def whois_error(ctx, error):
 @bot.command()
 @commands.check(can_use_whois_or_strip)
 async def strip(ctx, user_id: int):
-    """Smaze vsechny verifikace daneho usera a odebere role."""
-    # db delete all rows for this user
+    """Smaze verifikaci a odebere role krome MOD."""
 
-    with SessionLocal() as session:
-        deleted = session.query(Verification)\
-            .filter(Verification.user_id == user_id)\
-            .delete(synchronize_session=False)  # delete all rows
-        session.commit()
+    try:
+        member = await ctx.guild.fetch_member(user_id)
+    except discord.NotFound:
+        member = None
+    except discord.HTTPException:
+        await ctx.send("Nepodařilo se načíst uživatele.")
+        return
 
-    # remove roles from member (keep @everyone)
-    member = ctx.guild.get_member(user_id)
-    if member:
-        if len(member.roles) > 1:
+    is_owner = ctx.author.id == ctx.guild.owner_id
+
+    if user_id == ctx.guild.owner_id:
+        await ctx.send("Ownera serveru nelze stripnout.")
+        return
+
+    if member is not None:
+
+        # Check role hierarchy
+        if not is_owner and member.top_role >= ctx.author.top_role:
+            await ctx.send(
+                "Nemůžeš odebrat role uživateli se stejnou nebo vyšší rolí."
+            )
+            return
+
+        # Preserve MOD, @everyone and managed roles
+        roles_to_remove = [
+            role for role in member.roles
+            if not role.is_default()
+            and not role.managed
+            and role.id != MOD_ROLE_ID
+        ]
+
+        if roles_to_remove:
+            bot_member = ctx.guild.me
+
+            if (
+                bot_member is None
+                or not bot_member.guild_permissions.manage_roles
+                or any(role >= bot_member.top_role for role in roles_to_remove)
+            ):
+                await ctx.send("Bot nemá potřebná oprávnění k odebrání rolí.")
+                return
+
             try:
-                await member.remove_roles(*member.roles[1:])
-            except discord.Forbidden:
-                await ctx.send("Nemám oprávnění odebrat některé role.")
-        await ctx.send(f"Smazáno z DB: {deleted} záznamů. Role byly odebrány.")
-    else:
-        await ctx.send(f"Smazáno z DB: {deleted} záznamů. Uživatel není na serveru.")
+                await member.remove_roles(
+                    *roles_to_remove,
+                    reason=f"Strip by {ctx.author.id}"
+                )
+            except discord.HTTPException as e:
+                logger.error("Strip error: %s", type(e).__name__)
+                await ctx.send(
+                    "Nepodařilo se odebrat všechny role. Databáze nebyla změněna."
+                )
+                return
 
+    elif not is_owner:
+        await ctx.send(
+            "Záznam uživatele mimo server může odstranit pouze owner."
+        )
+        return
+
+    # Delete verification records
+    try:
+        with SessionLocal() as session:
+            deleted = (
+                session.query(Verification)
+                .filter(Verification.user_id == user_id)
+                .delete(synchronize_session=False)
+            )
+            session.commit()
+    except SQLAlchemyError as e:
+        logger.error("Strip database error: %s", type(e).__name__)
+        await ctx.send("Nepodařilo se smazat verifikaci z databáze.")
+        return
+
+    await ctx.send(
+        f"Strip dokončen. Smazáno z DB: {deleted} záznamů."
+    )
 
 @strip.error
 async def strip_error(ctx, error):
