@@ -27,6 +27,7 @@ class Verification(Base):
     user_id: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
     mail: Mapped[str] = mapped_column(String, nullable=False, index=True)
     verification_code: Mapped[str] = mapped_column(String, nullable=False)
+    failed_attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
     verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.current_timestamp(), nullable=False

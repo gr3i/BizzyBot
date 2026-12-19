@@ -102,6 +102,7 @@ def pick_fp_year_role_id(rok: int, typ: str):
 
 EMAIL_COOLDOWN = 60
 CODE_EXPIRATION_MINUTES = 30
+MAX_FAILED_ATTEMPTS = 5
 
 class Verify(commands.Cog):
     def __init__(self, bot):
@@ -477,8 +478,30 @@ class Verify(commands.Cog):
                 )
                 return
 
+            if v.failed_attempts >= MAX_FAILED_ATTEMPTS:
+                await interaction.followup.send(
+                    "Překročil jsi maximální počet pokusů. Vyžádej si nový kód.",
+                    ephemeral=True
+                )
+                return
+
             if code != v.verification_code:
-                await interaction.followup.send("Chybný kód. Zkus to znovu.",view=CodeActions(self), ephemeral=True)
+                v.failed_attempts += 1
+                session.commit()
+
+                remaining = MAX_FAILED_ATTEMPTS - v.failed_attempts
+
+                if remaining == 0:
+                    await interaction.followup.send(
+                        "Překročil jsi maximální počet pokusů. Vyžádej si nový kód.",
+                        ephemeral=True
+                    )
+                else:
+                    await interaction.followup.send(
+                        f"Chybný kód. Zbývající počet pokusů: {remaining}.",
+                        view=CodeActions(self),
+                        ephemeral=True
+                    )
                 return
 
             ver_id = v.id
