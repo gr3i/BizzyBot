@@ -1,6 +1,10 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 ALLOWED_ROLE_IDS = {
     1358898283782602932,
@@ -71,13 +75,15 @@ class SayAsBot(commands.Cog):
                 ephemeral=True
             )
         except discord.HTTPException as e:
+            logger.error("Say Discord error: %s", type(e).__name__)
             await interaction.followup.send(
-                f"Nastala Discord chyba: {e}",
+                "Nastala chyba při komunikaci s Discordem.",
                 ephemeral=True
             )
         except Exception as e:
+            logger.error("Say unexpected error: %s", type(e).__name__)
             await interaction.followup.send(
-                f"Nastala neočekávaná chyba: {e}",
+                "Nastala neočekávaná chyba.",
                 ephemeral=True
             )
 
