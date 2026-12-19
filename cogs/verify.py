@@ -3,6 +3,7 @@ import asyncio
 import os
 import time
 import math
+import hmac
 
 import discord
 from discord import app_commands
@@ -12,7 +13,7 @@ from sqlalchemy import and_
 from db.session import SessionLocal
 from db.models import Verification
 from utils.mailer import send_verification_mail
-from utils.codes import generate_verification_code
+from utils.codes import generate_verification_code, hash_verification_code
 
 import re
 
@@ -322,7 +323,7 @@ class Verify(commands.Cog):
             v = Verification(
                 user_id=user_id,
                 mail=stored_value,
-                verification_code=verification_code,
+                verification_code=hash_verification_code(verification_code, user_id),
                 verified=False
             )
             session.add(v)
@@ -404,7 +405,7 @@ class Verify(commands.Cog):
             v = Verification(
                 user_id=user_id,
                 mail=mail_norm,
-                verification_code=verification_code,
+                verification_code=hash_verification_code(verification_code, user_id),
                 verified=False
             )
             session.add(v)
@@ -485,7 +486,17 @@ class Verify(commands.Cog):
                 )
                 return
 
-            if code != v.verification_code:
+            if not v.verification_code.startswith("hmac:v1:"):
+                await interaction.followup.send(
+                    "Vyžádej si prosím nový ověřovací kód.",
+                    ephemeral=True
+                )
+                return
+
+            if not hmac.compare_digest(
+                hash_verification_code(code, user_id),
+                v.verification_code
+            ):
                 v.failed_attempts += 1
                 session.commit()
 
@@ -670,6 +681,7 @@ class Verify(commands.Cog):
             rec = session.get(Verification, ver_id)
             if rec:
                 rec.verified = True
+                rec.verification_code = ""
                 (
                     session.query(Verification)
                     .filter(
