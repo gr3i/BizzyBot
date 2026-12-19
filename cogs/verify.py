@@ -104,12 +104,15 @@ def pick_fp_year_role_id(rok: int, typ: str):
 EMAIL_COOLDOWN = 60
 CODE_EXPIRATION_MINUTES = 30
 MAX_FAILED_ATTEMPTS = 5
+MAX_EMAILS_PER_HOUR = 5
+EMAIL_RATE_WINDOW = 3600
 
 class Verify(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.panel = None
         self.email_cooldowns = {}
+        self.email_request_history = {}
 
     async def check_email_cooldown(self, interaction, email):
         now = time.monotonic()
@@ -119,6 +122,16 @@ class Verify(commands.Cog):
             for key, expiry in self.email_cooldowns.items()
             if expiry > now
         }
+
+        for key in list(self.email_request_history):
+            self.email_request_history[key] = [
+                timestamp
+                for timestamp in self.email_request_history[key]
+                if now - timestamp < EMAIL_RATE_WINDOW
+            ]
+
+            if not self.email_request_history[key]:
+                del self.email_request_history[key]
 
         user_key = ("user", interaction.user.id)
         email_key = ("email", email.lower().strip())
@@ -136,8 +149,21 @@ class Verify(commands.Cog):
             )
             return False
 
+        for key in (user_key, email_key):
+            history = self.email_request_history.get(key, [])
+
+            if len(history) >= MAX_EMAILS_PER_HOUR:
+                await interaction.followup.send(
+                    "Byl dosažen hodinový limit ověřovacích e-mailů. Zkus to později.",
+                    ephemeral=True
+                )
+                return False
+
         self.email_cooldowns[user_key] = now + EMAIL_COOLDOWN
         self.email_cooldowns[email_key] = now + EMAIL_COOLDOWN
+
+        for key in (user_key, email_key):
+            self.email_request_history.setdefault(key, []).append(now)
 
         return True
 
