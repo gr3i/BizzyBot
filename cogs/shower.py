@@ -1,5 +1,6 @@
 import io
 import math
+import asyncio
 
 import discord
 from discord import app_commands
@@ -366,6 +367,18 @@ def build_shower_combo_gif(raw_avatar_bytes_list: list[bytes]) -> io.BytesIO:
 class Shower(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
+        self.gif_semaphore = asyncio.Semaphore(2)
+
+    async def _generate_gif(self, interaction, builder, data):
+        if self.gif_semaphore.locked():
+            await interaction.followup.send(
+                "Právě se generuje příliš mnoho GIFů. Zkus to později.",
+                ephemeral=True
+            )
+            return None
+
+        async with self.gif_semaphore:
+            return await asyncio.to_thread(builder, data)
 
     @app_commands.command(
         name="sprcha",
@@ -378,7 +391,11 @@ class Shower(commands.Cog):
         try:
             avatar_asset = uzivatel.display_avatar.replace(format="png", size=512)
             raw_bytes = await avatar_asset.read()
-            gif_buffer = build_shower_gif(raw_bytes)
+            gif_buffer = await self._generate_gif(interaction, build_shower_gif, raw_bytes)
+
+            if gif_buffer is None:
+                return
+            
         except Exception as error:
             await interaction.followup.send(
                 f"Nepodařilo se připravit shower gif: {error}",
@@ -416,7 +433,11 @@ class Shower(commands.Cog):
                 avatar_asset = member.display_avatar.replace(format="png", size=512)
                 raw_avatar_bytes_list.append(await avatar_asset.read())
 
-            gif_buffer = build_shower_combo_gif(raw_avatar_bytes_list)
+            gif_buffer = await self._generate_gif(interaction, build_shower_combo_gif, raw_avatar_bytes_list)
+
+            if gif_buffer is None:
+                return
+            
         except Exception as error:
             await interaction.followup.send(
                 f"Nepodařilo se připravit shower combo gif: {error}",
