@@ -117,6 +117,7 @@ class Verify(commands.Cog):
         self.email_request_history = {}
         self.failed_attempt_history = {}
         self.active_verifications = set()
+        self.active_verification_emails = set()
 
     async def check_email_cooldown(self, interaction, email):
         now = time.monotonic()
@@ -519,7 +520,6 @@ class Verify(commands.Cog):
         code = code.strip().upper()
 
         user_id = interaction.user.id
-        specific_role_id = None
 
         with SessionLocal() as session:
             v = (
@@ -621,6 +621,50 @@ class Verify(commands.Cog):
         parts = stored_value.split("||", 1)
         mail_value = parts[0].strip().lower()
         ident_value = parts[1].strip().lower() if len(parts) == 2 else None
+
+        if mail_value in self.active_verification_emails:
+            await interaction.followup.send(
+                "Ověření tohoto e-mailu již probíhá. Zkus to později.",
+                ephemeral=True
+            )
+            return
+
+        self.active_verification_emails.add(mail_value)
+
+        try:
+            return await self._complete_verification(
+                interaction, user_id, ver_id, mail_value, ident_value
+            )
+        finally:
+            self.active_verification_emails.discard(mail_value)
+
+    async def _complete_verification(
+        self, interaction, user_id, ver_id, mail_value, ident_value
+    ):
+        specific_role_id = None
+
+        with SessionLocal() as session:
+            dup = (
+                session.query(Verification)
+                .filter(
+                    Verification.verified == True,
+                    Verification.user_id != user_id,
+                    (
+                        (Verification.mail == mail_value)
+                        | Verification.mail.startswith(
+                            f"{mail_value}||", autoescape=True
+                        )
+                    )
+                )
+                .first()
+            )
+
+        if dup:
+            await interaction.followup.send(
+                "Tento e-mail je již použit jiným ověřeným uživatelem.",
+                ephemeral=True
+            )
+            return
 
         # runtime only
         fp_year_role_id = None
