@@ -5,6 +5,9 @@ from difflib import SequenceMatcher
 import discord
 from discord import app_commands
 from discord.ext import commands
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 OWNER_IDS = {685958402442133515}
@@ -184,8 +187,13 @@ class SubjectSearch(commands.Cog):
             else:
                 message = await channel.send(view=SearchPanel())
         except (discord.HTTPException, ValueError) as error:
-            await interaction.followup.send(f'Panel se nepodařilo uložit: {error}', ephemeral=True)
+            logger.error("Subject search panel error: %s", type(error).__name__)
+            await interaction.followup.send(
+                'Panel se nepodařilo uložit.',
+                ephemeral=True
+            )
             return
+        
         await interaction.followup.send(f'Panel je připraven: {message.jump_url}', ephemeral=True)
 
 
