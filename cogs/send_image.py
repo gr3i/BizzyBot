@@ -2,6 +2,9 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 ALLOWED_USER_IDS = {
@@ -97,9 +100,9 @@ class VerificationImage(commands.Cog):
                 "Na tento příkaz nemáš oprávnění.", ephemeral=True
             )
         else:
-            # jiná chyba
+            logger.error("Image command error: %s", type(error).__name__)
             await interaction.response.send_message(
-                f"Něco se pokazilo: {error}", ephemeral=True
+                "Nastala neočekávaná chyba.", ephemeral=True
             )
 
 
