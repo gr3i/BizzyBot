@@ -111,12 +111,15 @@ class Purge(commands.Cog):
                 else:
                     old_messages.append(msg)
 
-            if len(recent_messages) == 1:
-                await recent_messages[0].delete()
-                deleted_count += 1
-            elif len(recent_messages) > 1:
-                await channel.delete_messages(recent_messages)
-                deleted_count += len(recent_messages)
+            for i in range(0, len(recent_messages), 100):
+                batch = recent_messages[i:i + 100]
+
+                if len(batch) == 1:
+                    await batch[0].delete()
+                else:
+                    await channel.delete_messages(batch)
+
+                deleted_count += len(batch)
 
             for msg in old_messages:
                 try:
